@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ritm - constipatie si doza Senna</title>
+<meta name="claude:search" content="Aplicatie personala in limba romana pentru constipatia din saptamana dinaintea menstruatiei. Seara se introduc scaunul de azi si de ieri (numarul de scaune si consistenta fiecaruia), carnea consumata, pasii, apa, fructele, somnul si temperatura de ieri si de azi, ciorba si chefirul, simptomele si sferturile de comprimat Sennalax luate; aplicatia estimeaza probabilitatea de constipatie maine si propune 0-4 sferturi de comprimat. Inregistreaza data estimata si data reala a ciclului si recalculeaza durata. Are jurnal zilnic si grafice de trend pentru scaun, probabilitate si doza.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1016);--ink:light-dark(#1f1420,#f6eaf1);--plum:#6b1f4f;--pl:light-dark(#6b1f4f,#f3a6cf);--soft:light-dark(#f7eef3,#2a1a24);--line:light-dark(#e6d3de,#4a3040);--acc:#ff7a59;--ok:#2f8f5b;--mid:#d9a21b;--hi:#c8323c;--hard:#e07a1b;--firm:#d9b41b;--soft2:#3fa79a;--loose:#3b82c4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0}
+.note{font-size:13px;opacity:.75}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--plum);color:#fff;padding:24px 16px 18px}
+header div{max-width:1100px;margin:auto}
+header h1{font-size:clamp(32px,6vw,46px)}
+header p{margin:6px 0 0;opacity:.85;max-width:62ch}
+nav{display:flex;gap:8px;max-width:1100px;margin:14px auto 0}
+nav button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:0 16px;min-height:40px;font:600 15px Outfit,sans-serif;cursor:pointer}
+nav button[aria-pressed=true]{background:#fff;color:var(--plum)}
+main{max-width:1100px;margin:auto;padding:20px 16px 40px}
+.view{display:none}.view.on{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){#v-azi.on{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}#out{position:sticky;top:16px;align-self:start}}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;font-size:18px;margin-bottom:6px;color:var(--pl)}
+label{display:block;margin:10px 0 4px;font-size:15px}
+input,select{width:100%;font:16px Outfit,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px}
+.chk input{width:22px;min-height:22px;margin-top:2px;flex:none;accent-color:var(--plum)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
+.grid2 label{margin:0;font-size:14px;line-height:1.2}
+.grid2 .hd{font-weight:600;font-size:14px}
+.por{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px}.por summary{cursor:pointer;font-weight:600;min-height:28px}.por p{margin:8px 0}
+.flags{background:var(--soft);border-radius:14px;padding:12px 14px}
+.seg{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:6px}
+#dP,#dT{--c:5}.per{--c:2}.qs{--c:5;margin-top:6px}.qs span{font-size:13px}
+.cnt{--c:5}.sday{background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0}.sh{font-weight:600;margin-bottom:6px}.ql{font-size:13px;opacity:.8;margin-top:8px}
+.seg label{margin:0}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.15;padding:4px;cursor:pointer}
+.seg input:checked+span{background:var(--plum);color:#fff;border-color:var(--plum)}
+.seg input:focus-visible+span{outline:3px solid var(--acc)}
+</style>
+<header><div>
+<h1>Ritm</h1>
+<p>Completezi seara. Afli probabilitatea de constipatie pentru maine si cate sferturi de Sennalax sa iei.</p>
+<nav><button type="button" data-v="azi" aria-pressed="true">Azi</button><button type="button" data-v="trend" aria-pressed="false">Trend</button><button type="button" data-v="jurnal" aria-pressed="false">Jurnal</button></nav>
+</div></header>
+
+<main>
+<section class="view on" id="v-azi">
+<form id="f" autocomplete="off">
+<fieldset>
+<legend>Ziua</legend>
+<div class="row">
+<div><label for="day">Data inregistrarii</label><input type="date" id="day"></div>
+<div><label for="last">Prima zi a ultimului ciclu</label><input type="date" id="last"></div>
+<div><label for="len">Durata ciclului (zile)</label><input type="number" id="len" min="21" max="40" value="28"></div>
+<div><label for="est">Data estimata a urmatorului ciclu</label><input type="date" id="est"></div>
+</div>
+<p class="note" style="margin:6px 0 0">Data estimata se calculeaza singura. O poti corecta daca stii mai bine.</p>
+<label>A venit ciclul in ziua inregistrarii?</label>
+<div class="seg per"><label><input type="radio" name="per" id="per-nu" value="nu" checked><span>Nu</span></label><label><input type="radio" name="per" id="per-da" value="da"><span>Da, a venit</span></label></div>
+<p class="note" id="perMsg" style="margin:6px 0 0"></p>
+</fieldset>
+
+<fieldset>
+<legend>Scaunul</legend>
+<div class="sday"><div class="sh">Azi</div><div id="sT"></div></div>
+<div class="sday"><div class="sh">Ieri <span class="note" id="yHint"></span></div><div id="sY"></div></div>
+</fieldset>
+
+<fieldset>
+<legend>Sennalax</legend>
+<label>Luat aseara <span class="note" id="dHint"></span></label>
+<div class="seg" id="dP"></div>
+<p class="note" id="streakTxt" style="margin:8px 0 0"></p>
+</fieldset>
+
+<fieldset>
+<legend>Activitate, apa, fructe, vreme</legend>
+<div class="grid2">
+<div class="hd"></div><div class="hd">Ieri <span class="note" id="aHint"></span></div><div class="hd">Azi</div>
+<label for="stepsY">Pasi</label><input type="number" id="stepsY" min="0" max="60000" step="500" value="6000" aria-label="Pasi ieri"><input type="number" id="steps" min="0" max="60000" step="500" value="6000" aria-label="Pasi azi">
+<label for="waterY">Apa (litri)</label><input type="number" id="waterY" min="0" max="5" step="0.25" value="1.5" aria-label="Apa ieri"><input type="number" id="water" min="0" max="5" step="0.25" value="1.5" aria-label="Apa azi">
+<label for="fibY">Portii fructe/legume/integrale <span class="note">(vezi mai jos)</span></label><input type="number" id="fibY" min="0" max="15" value="3" aria-label="Fructe ieri"><input type="number" id="fib" min="0" max="15" value="3" aria-label="Fructe azi">
+<label for="sleepY">Somn (ore, noaptea dinainte)</label><input type="number" id="sleepY" min="0" max="14" step="0.5" value="7" aria-label="Somn ieri"><input type="number" id="sleep" min="0" max="14" step="0.5" value="7" aria-label="Somn azi">
+<label for="tempY">Temperatura afara (°C)</label><input type="number" id="tempY" min="-25" max="45" value="5" aria-label="Temperatura ieri"><input type="number" id="temp" min="-25" max="45" value="5" aria-label="Temperatura azi">
+</div>
+<details class="por"><summary>Ce inseamna 1 portie</summary>
+<p>O portie = cam 80 g fructe sau legume, ori o portie de cereale integrale. Exemple:</p>
+<ul>
+<li><b>Fructe:</b> 1 mar, para, banana sau portocala medie · 2 kiwi, prune sau mandarine · un pumn de struguri sau fructe de padure · 1 felie mare de pepene</li>
+<li><b>Fructe uscate:</b> 3 prune uscate sau 1 lingura plina de stafide (cam 30 g)</li>
+<li><b>Legume:</b> 3 linguri pline de legume gatite · un bol de salata · 1 rosie sau 1 ardei mare · 1 morcov</li>
+<li><b>Leguminoase:</b> 3 linguri de fasole, linte sau naut (se numara o singura data pe zi)</li>
+<li><b>Integrale:</b> 1 felie de paine integrala · 4 linguri de fulgi de ovaz · 1 lingura de seminte de in</li>
+</ul>
+<p class="note">Sucul de fructe nu se numara. Cartofii nu se numara. Kiwi si prunele (proaspete sau uscate) au efect bun pe tranzit.</p>
+</details>
+</fieldset>
+
+<fieldset>
+<legend>Carne (grame, estimativ)</legend>
+<div class="grid2" id="meat"></div>
+<p class="note" style="margin:8px 0 0">Reper: o bucata cat palma (fara degete) e cam 100 g. 2 felii de salam sau un carnat mic sunt cam 30-50 g.</p>
+</fieldset>
+
+<fieldset>
+<legend>Alimentatie</legend>
+<div class="row">
+<div><label class="chk"><input type="checkbox" id="soupY"> Ciorba ieri</label><label class="chk"><input type="checkbox" id="soupT"> Ciorba azi</label></div>
+<div><label class="chk"><input type="checkbox" id="kefY"> Chefir 500 ml ieri</label><label class="chk"><input type="checkbox" id="kefT"> Chefir 500 ml azi</label></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Simptome acum</legend>
+<label class="chk"><input type="checkbox" id="hem"> Hemoroizi</label>
+<label class="chk"><input type="checkbox" id="fis"> Fisura anala</label>
+<label class="chk"><input type="checkbox" id="bloat"> Balonare sau senzatie de plin</label>
+<label class="chk"><input type="checkbox" id="cramp"> Crampe de la Sennalax-ul de aseara</label>
+</fieldset>
+
+<fieldset class="flags">
+<legend>Semnale de alarma</legend>
+<p class="note" style="margin:0 0 6px">Oricare bifat opreste recomandarea.</p>
+<label class="chk"><input type="checkbox" id="r1"> Sangerare abundenta, cheaguri sau scaun negru</label>
+<label class="chk"><input type="checkbox" id="r2"> Durere abdominala severa, febra sau varsaturi</label>
+<label class="chk"><input type="checkbox" id="r3"> Fara scaun si fara gaze de peste 3 zile</label>
+<label class="chk"><input type="checkbox" id="r4"> Ameteala, palpitatii sau crampe musculare</label>
+<label class="chk"><input type="checkbox" id="r5"> Sarcina sau alaptare</label>
+</fieldset>
+</form>
+
+<style>
+#out{background:var(--soft);border-radius:18px;padding:20px}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.card{background:var(--bg);border-radius:14px;padding:14px}
+.card b{display:block;font-size:clamp(34px,6vw,44px);line-height:1;margin:4px 0}
+.card span{font-size:14px;opacity:.8}
+.tab{display:flex;gap:4px;margin-top:10px}
+.tab i{flex:1;height:16px;background:var(--line)}
+.tab i:first-child{border-radius:8px 0 0 8px}.tab i:last-child{border-radius:0 8px 8px 0}
+.tab i.on{background:var(--pl)}
+#win{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:15px}
+h2{font-size:20px;margin:18px 0 8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--acc);margin-top:3px}
+.bar i.neg{background:var(--ok)}
+ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
+.alarm{background:var(--hi);color:#fff;border-radius:14px;padding:16px}
+.alarm h2{margin-top:0}
+.warn{border-left:4px solid var(--mid);padding:8px 12px;background:var(--bg);border-radius:8px;font-size:15px;margin:10px 0}
+button.main{font:600 16px Outfit,sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--plum);color:#fff;cursor:pointer;width:100%}
+button.ghost{font:600 15px Outfit,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.saved{font-size:14px;color:var(--ok);margin-top:8px;min-height:20px}
+</style>
+<aside>
+<div id="out" aria-live="polite"></div>
+<div style="background:var(--soft);border-radius:18px;padding:16px 20px;margin-top:16px">
+<label style="margin-top:0">Cat iei de fapt diseara</label>
+<div class="seg" id="dT"></div>
+<button type="button" class="main" id="save" style="margin-top:12px">Salveaza ziua in jurnal</button>
+<div class="saved" id="savedMsg"></div>
+</div>
+</aside>
+</section>
+
+<style>
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:var(--soft);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:32px;line-height:1.05}
+.stat span{font-size:14px;opacity:.8}
+.chart{background:var(--soft);border-radius:18px;padding:16px}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rng{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="view" id="v-trend">
+<div class="rng"><button type="button" class="ghost" data-r="14">14 zile</button><button type="button" class="ghost" data-r="30">30 zile</button><button type="button" class="ghost" data-r="90">90 zile</button></div>
+<p class="note" id="demoNote" style="margin:0"></p>
+<div class="stats" id="stats"></div>
+<div class="chart"><h2 style="margin-top:0">Scaun si probabilitate</h2><svg id="c1" role="img" aria-label="Scaunul pe zile si probabilitatea estimata"></svg>
+<div class="legend"><span><i style="background:var(--hi)"></i>Fara scaun</span><span><i style="background:var(--hard)"></i>Tare</span><span><i style="background:var(--firm)"></i>Putin tare</span><span><i style="background:var(--ok)"></i>Normal</span><span><i style="background:var(--soft2)"></i>Putin moale</span><span><i style="background:var(--loose)"></i>Moale</span><span><i style="background:var(--acc);height:3px"></i>Probabilitate estimata</span><span><i style="background:var(--pl);opacity:.15"></i>Saptamana premenstruala</span><span><i style="background:var(--hi);width:3px"></i>A venit ciclul</span></div></div>
+<div class="chart"><h2 style="margin-top:0">Doza Sennalax (sferturi de comprimat)</h2><svg id="c2" role="img" aria-label="Doza de Sennalax pe zile"></svg></div>
+</section>
+
+<style>
+.log{font-size:14px;width:100%;border-collapse:collapse}
+.log td,.log th{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
+.log button{background:none;border:0;color:var(--hi);font:14px Outfit,sans-serif;cursor:pointer;min-height:32px;padding:0 4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+</style>
+<section class="view" id="v-jurnal">
+<h2 style="margin:0">Cicluri</h2>
+<table class="log"><thead><tr><th>Estimat</th><th>A venit</th><th>Diferenta</th><th>Durata</th></tr></thead><tbody id="cyb"></tbody></table>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+<h2 style="margin:0">Toate zilele</h2>
+<button type="button" class="ghost" id="copy">Copiaza ca tabel</button>
+</div>
+<p class="note" style="margin:0">Pastrat doar pe acest dispozitiv si in acest browser. Copiaza-l din cand in cand ca rezerva. Ca sa corectezi o zi, alege data ei in Azi si salveaz-o din nou.</p>
+<table class="log stack"><thead><tr><th>Data</th><th>Scaun</th><th>Aseara</th><th>Prob.</th><th>Recomandat</th><th>Luat</th><th>Pasi</th><th>Apa</th><th></th></tr></thead><tbody id="logb"></tbody></table>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const n=i=>parseFloat($(i).value)||0;
+const pad=x=>String(x).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const P=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const addD=(s,k)=>{const d=P(s);d.setDate(d.getDate()+k);return iso(d)};
+const fmt=d=>d.toLocaleDateString('ro-RO',{day:'numeric',month:'long'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MG=20; // sennozide B / comprimat Sennalax
+const Q=['Nimic','1/4','2/4','3/4','4/4'];
+const S={none:['Fara','var(--hi)'],hard:['Tare','var(--hard)'],firm:['Putin tare','var(--firm)'],normal:['Normal','var(--ok)'],soft:['Putin moale','var(--soft2)'],loose:['Moale','var(--loose)']};
+const SL={none:'N-am avut',hard:'Tare, cu efort (Bristol 1-2)',firm:'Putin tare (Bristol 3)',normal:'Normal (Bristol 4)',soft:'Putin moale (Bristol 5)',loose:'Moale / diaree (Bristol 6-7)'};
+
+// segmented controls
+const seg=(id,name,opts,def)=>{$(id).innerHTML=opts.map(([v,t])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}"${v===def?' checked':''}><span>${t}</span></label>`).join('')};
+// stools: per day an array of qualities
+const QL=[['hard','Tare'],['firm','Putin tare'],['normal','Normal'],['soft','Putin moale'],['loose','Moale']];
+const ORD={hard:1,firm:2,normal:3,soft:4,loose:5};
+const stool={T:['normal'],Y:['normal']};
+function drawStool(k){
+  const a=stool[k],box=$('s'+k);
+  box.innerHTML=`<div class="seg cnt">${[0,1,2,3,4].map(c=>`<label><input type="radio" name="n${k}" id="n${k}-${c}" value="${c}"${a.length===c?' checked':''}><span>${c===0?'Niciunul':c===4?'4+':c}</span></label>`).join('')}</div>`+
+    a.map((q,i)=>`<div class="ql">Scaunul ${i+1}</div><div class="seg qs">${QL.map(([v,t])=>`<label><input type="radio" name="q${k}${i}" id="q${k}${i}-${v}" value="${v}"${q===v?' checked':''}><span>${t}</span></label>`).join('')}</div>`).join('');
+}
+['T','Y'].forEach(k=>{drawStool(k);$('s'+k).addEventListener('change',e=>{
+  const nm=e.target.name;if(!nm)return;
+  if(nm==='n'+k){const c=+e.target.value,a=stool[k];while(a.length<c)a.push('normal');a.length=c;drawStool(k)}
+  else if(nm.startsWith('q'+k)){stool[k][+nm.slice(2)]=e.target.value}
+  calc();
+})});
+const summ=a=>{if(!a.length)return'none';if(a.includes('loose'))return'loose';const m=Math.round(a.reduce((t,q)=>t+ORD[q],0)/a.length);return QL[m-1][0]};
+const fromRec=(arr,st)=>Array.isArray(arr)?arr.slice():(st&&st!=='none'?[st]:[]);
+// meat
+const MT=[['pui','Pui / curcan'],['porc','Porc'],['vita','Vita / miel'],['mez','Mezeluri / carnati'],['peste','Peste']];
+$('meat').innerHTML='<div class="hd"></div><div class="hd">Ieri <span class="note" id="mHint"></span></div><div class="hd">Azi</div>'+MT.map(([k,t])=>`<label for="mY${k}">${t}</label><input type="number" id="mY${k}" min="0" max="1500" step="50" value="0" aria-label="${t} ieri"><input type="number" id="mT${k}" min="0" max="1500" step="50" value="0" aria-label="${t} azi">`).join('');
+const meat=sf=>Object.fromEntries(MT.map(([k])=>[k,n('m'+sf+k)]));
+const DL=Q.map((t,i)=>[String(i),i===4?'1 cp':i?t:'0']);
+seg('dP','dp',DL,'0');
+seg('dT','dt',DL,'0');
+const rv=name=>document.querySelector(`input[name=${name}]:checked`)?.value;
+const setR=(name,v)=>{const e=$(`${name}-${v}`);if(e)e.checked=true};
+
+// storage
+const KEY='ritm-log2';
+const load=()=>{try{const l=JSON.parse(localStorage.getItem(KEY));return Array.isArray(l)?l:[]}catch{return[]}};
+const store=l=>{try{localStorage.setItem(KEY,JSON.stringify(l.sort((a,b)=>a.d<b.d?-1:1)));return true}catch{return false}};
+const get=d=>load().find(r=>r.d===d);
+
+let cur={},touchedDT=false;
+
+const PKEY='ritm-periods';
+const loadP=()=>{try{const l=JSON.parse(localStorage.getItem(PKEY));return Array.isArray(l)?l:[]}catch{return[]}};
+const storeP=l=>{try{localStorage.setItem(PKEY,JSON.stringify(l.sort((a,b)=>a.d<b.d?-1:1)))}catch{}};
+const clen=()=>Math.max(21,Math.min(40,n('len')||28));
+let estTouched=false;
+function autoEst(){
+  const ds=$('day').value||iso(today());
+  const before=loadP().filter(p=>p.d<=ds).pop();
+  let base=before?.d||($('last').value&&$('last').value<=ds?$('last').value:'');
+  if(before&&$('last').value&&$('last').value<=ds&&$('last').value>before.d)base=$('last').value;
+  if(!base){$('est').value='';return}
+  const day=P(ds),e=P(base);
+  e.setDate(e.getDate()+clen());
+  const lim=new Date(day);lim.setDate(lim.getDate()-14);
+  while(e<lim)e.setDate(e.getDate()+clen());
+  $('est').value=iso(e);
+}
+function cyc(dayStr){
+  if(rv('per')==='da'&&dayStr===$('day').value)return {today:true,inWin:false};
+  if(!$('est').value)return null;
+  const next=P($('est').value),t=P(dayStr);
+  const daysTo=Math.round((next-t)/864e5);
+  return {next,daysTo,late:daysTo<0,inWin:daysTo<=7&&daysTo>=-14};
+}
+function recalcLen(pl){
+  const iv=[];for(let i=1;i<pl.length;i++){const d=Math.round((P(pl[i].d)-P(pl[i-1].d))/864e5);if(d>=21&&d<=40)iv.push(d)}
+  if(!iv.length)return null;const u=iv.slice(-3);return Math.round(u.reduce((a,b)=>a+b,0)/u.length);
+}
+function streakBefore(day){ // nights in a row with dose before 'day' (incl. last night)
+  const prevTaken=+rv('dp');if(!prevTaken)return 0;
+  let k=1,d=addD(day,-2),r;
+  while((r=get(d))&&r.taken>0){k++;d=addD(d,-1)}
+  return k;
+}
+function prefill(){
+  const day=$('day').value;
+  const y=get(addD(day,-1));
+  if(y){stool.Y=fromRec(y.qT,y.st);drawStool('Y');MT.forEach(([k])=>$('mY'+k).value=y.mT?.[k]||0);$('mHint').textContent='(din jurnal)';setR('dp',String(y.taken));['steps','water','fib','temp','sleep'].forEach(k=>{if(y[k]!=null)$(k+'Y').value=y[k]});$('aHint').textContent='(din jurnal)';$('soupY').checked=!!y.soupT;$('kefY').checked=!!y.kefT;$('yHint').textContent='(din jurnal)';$('dHint').textContent='(din jurnal)'}
+  else{$('yHint').textContent='';$('dHint').textContent='';$('aHint').textContent='';$('mHint').textContent=''}
+  const t=get(day);
+  setR('per',t?.per?'da':'nu');
+  if(t){stool.T=fromRec(t.qT,t.st);drawStool('T');if(t.qY){stool.Y=t.qY.slice();drawStool('Y')}MT.forEach(([k])=>{$('mT'+k).value=t.mT?.[k]||0;if(t.mY)$('mY'+k).value=t.mY[k]||0});['steps','water','fib','temp','sleep'].forEach(k=>{if(t[k]!=null)$(k).value=t[k]});['stepsY','waterY','fibY','tempY','sleepY'].forEach(k=>{if(t[k]!=null)$(k).value=t[k]});['hem','fis','bloat','cramp','soupY','soupT','kefY','kefT'].forEach(k=>$(k).checked=!!t[k]);setR('dt',String(t.taken));touchedDT=true}
+  else touchedDT=false;
+}
+
+function calc(){
+  const out=$('out'),day=$('day').value||iso(today());
+  const streak=streakBefore(day);
+  $('streakTxt').textContent=streak?`${streak} ${streak===1?'seara':'seri'} la rand cu Sennalax.`:'';
+  if(['r1','r2','r3','r4','r5'].some(i=>$(i).checked)){
+    cur={p:null,rec:0};
+    out.innerHTML=`<div class="alarm"><h2>Nu lua Sennalax. Suna medicul.</h2><p>Ai bifat un semnal care trebuie evaluat de un medic. La durere severa cu varsaturi sau fara gaze, suna la 112.</p></div>`;
+    if(!touchedDT)setR('dt','0');return;
+  }
+  const c=cyc(day);
+  const st=summ(stool.T),sy=summ(stool.Y),nT=stool.T.length,nY=stool.Y.length;
+  const f=[];const add=(name,z)=>{if(z)f.push({name,z})};
+  add('Saptamana dinaintea ciclului',c?.inWin?1.0:0);
+  const nm={none:'Fara scaun',hard:'Scaun tare',firm:'Scaun putin tare',normal:'',soft:'Scaun putin moale',loose:'Scaun moale'};
+  add(nm[st]&&nm[st]+' azi',{none:1.2,hard:0.8,firm:0.4,normal:0,soft:-0.6,loose:-1.5}[st]);
+  add(nm[sy]&&nm[sy]+' ieri',{none:0.5,hard:0.3,firm:0.15,normal:0,soft:-0.2,loose:-0.4}[sy]);
+  add('Mai multe scaune azi',nT>=3?-0.5:nT===2?-0.3:0);add('Mai multe scaune ieri',nY>=3?-0.25:nY===2?-0.15:0);
+  const meatF=(sf,k,lab)=>{const m=meat(sf),rp=m.porc+m.vita+m.mez,tot=m.pui+m.porc+m.vita+m.mez;
+    add('Carne rosie/mezeluri '+lab,k*(rp>=200?0.3:rp>=100?0.15:0));
+    add('Multa carne '+lab,k*(tot>=300?0.15:0));};
+  meatF('T',1,'azi');meatF('Y',0.5,'ieri');
+  const life=(sf,k,lab)=>{const s=n('steps'+sf),w=n('water'+sf),T=n('temp'+sf),fb=n('fib'+sf);
+    add('Pasi putini '+lab,k*(s<4000?0.6:s<7000?0.3:0));add('Multi pasi '+lab,k*(s>=10000?-0.3:0));
+    add('Apa putina '+lab,k*(w<1.5?0.5:w<2?0.2:0));
+    add('Caldura afara '+lab,k*(T>=28&&w<2.5?0.4:0));
+    add('Fibre putine '+lab,k*(fb<3?0.4:0));add('Multe fibre '+lab,k*(fb>=5?-0.3:0));
+    const sl=n('sleep'+sf);add('Somn putin '+lab,k*(sl<6?0.3:sl<7?0.1:0));};
+  life('',1,'azi');life('Y',0.5,'ieri');
+  add('Ciorba azi',$('soupT').checked?-0.2:0);add('Ciorba ieri',$('soupY').checked?-0.1:0);
+  add('Chefir azi',$('kefT').checked?-0.3:0);add('Chefir ieri',$('kefY').checked?-0.15:0);
+  add('Hemoroizi/fisura (amani scaunul de frica durerii)',($('hem').checked||$('fis').checked)?0.3:0);
+  add('Balonare',$('bloat').checked?0.3:0);
+  const z=-1.4+f.reduce((t,x)=>t+x.z,0);
+  const p=Math.round(100/(1+Math.exp(-z)));
+  const prev=+rv('dp');
+  let base=p<30?0:p<45?1:p<60?2:p<75?3:4;
+  const why=[];
+  if(prev>0&&(st==='normal'||st==='soft')&&base>prev){base=prev;why.push('Doza de aseara a mers: nu cresti.')}
+  let rec=Math.max(prev-1,Math.min(prev+1,base));
+  if(rec!==base)why.push('Doza se schimba cu cel mult un sfert fata de aseara.');
+  if(($('hem').checked||$('fis').checked)&&rec>2){rec=2;why.push('Cu hemoroizi sau fisura, plafon 2/4: diareea irita la fel de mult ca scaunul tare.')}
+  if($('cramp').checked&&prev>0&&rec>=prev){rec=prev-1;why.push('Ai avut crampe: scazi un sfert.')}
+  if(st==='soft'&&prev>0&&rec>=prev){rec=prev-1;why.push('Scaun putin moale azi: scazi un sfert.')}
+  if(stool.T.includes('loose')){rec=0;why.push('Scaun moale azi: pauza.')}
+  if(nT>=3&&rec>0){rec=0;why.push('3 sau mai multe scaune azi: pauza.')}
+  if(streak>=7){rec=0;why.push('7 seri la rand: stop.')}
+  cur={p,rec};
+  if(!touchedDT)setR('dt',String(rec));
+  const warn=[];
+  if(streak>=7)warn.push('7 seri la rand cu Sennalax. Nu continua fara sfatul medicului sau farmacistului.');
+  else if(streak>=3&&st!=='normal')warn.push('3 seri cu Sennalax fara imbunatatire: vorbeste cu medicul.');
+  if(c&&!c.inWin&&rec>0)warn.push('Nu esti in saptamana premenstruala. Daca te constipi des si in afara ei, merita discutat cu medicul.');
+  const lvl=p<35?'var(--ok)':p<60?'var(--mid)':'var(--hi)';
+  const sorted=f.sort((a,b)=>Math.abs(b.z)-Math.abs(a.z)),mx=Math.abs(sorted[0]?.z||1);
+  out.innerHTML=`
+    <div class="big">
+      <div class="card"><span>Probabilitate maine</span><b style="color:${lvl}">${p}%</b><span>sa fii constipata</span></div>
+      <div class="card"><span>Sennalax diseara</span><b>${rec===4?'1':rec?rec+'/4':'0'}</b><span>${rec?`comprimat · ${MG*rec/4} mg sennozide`:'fara comprimat'}</span><div class="tab">${[1,2,3,4].map(i=>`<i class="${i<=rec?'on':''}"></i>`).join('')}</div></div>
+    </div>
+    <div id="win">${c?.today?'<b>Ciclul a venit azi.</b> Saptamana de risc s-a incheiat.':c?.late?`<b>Ciclul intarzie ${-c.daysTo} ${c.daysTo===-1?'zi':'zile'}</b> fata de estimare (${fmt(c.next)}). Ramai in fereastra de risc.`:c?(c.inWin?`<b>Saptamana premenstruala</b>, ciclul estimat pe ${fmt(c.next)}.`:`Ciclul estimat pe ${fmt(c.next)}. Saptamana premenstruala incepe in ${c.daysTo-7} ${c.daysTo-7===1?'zi':'zile'}.`):'Introdu data ultimului ciclu.'}</div>
+    ${warn.map(x=>`<div class="warn">${x}</div>`).join('')}
+    ${why.length?`<h2>De ce aceasta doza</h2><ul>${why.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+    <h2>Ce influenteaza probabilitatea</h2>
+    ${sorted.length?sorted.map(x=>`<div class="bar"><div>${x.name}<i class="${x.z<0?'neg':''}" style="width:${Math.abs(x.z)/mx*100}%"></i></div><div>${x.z>0?'+':'−'}${Math.abs(x.z).toFixed(1)}</div></div>`).join(''):'<p>Niciun factor important.</p>'}
+    <p class="note">Sennalax: ${MG} mg sennozide B pe comprimat, prospect 1-2 comprimate seara. Actioneaza in 6-12 ore. Aplicatia nu trece de 1 comprimat (limita de jos din prospect). Regulile sunt euristice, ajusteaza-le dupa jurnal.</p>`;
+}
+
+// save
+$('save').addEventListener('click',()=>{
+  const day=$('day').value;if(!day)return;
+  const rec={d:day,st:summ(stool.T),sy:summ(stool.Y),qT:stool.T.slice(),qY:stool.Y.slice(),mT:meat('T'),mY:meat('Y'),prev:+rv('dp'),taken:+rv('dt'),rec:cur.rec,p:cur.p,steps:n('steps'),water:n('water'),fib:n('fib'),temp:n('temp'),sleep:n('sleep'),sleepY:n('sleepY'),stepsY:n('stepsY'),waterY:n('waterY'),fibY:n('fibY'),tempY:n('tempY'),hem:$('hem').checked,fis:$('fis').checked,bloat:$('bloat').checked,cramp:$('cramp').checked,soupY:$('soupY').checked,soupT:$('soupT').checked,kefY:$('kefY').checked,kefT:$('kefT').checked,per:rv('per')==='da',win:!!cyc(day)?.inWin};
+  const l=load().filter(r=>r.d!==day);l.push(rec);
+  const ok=store(l);
+  // cycle bookkeeping
+  let pl=loadP();const had=pl.find(p=>p.d===day);pl=pl.filter(p=>p.d!==day);
+  let msg='';
+  if(rec.per){
+    const est=had?.est||$('est').value;pl.push({d:day,est});pl.sort((a,b)=>a.d<b.d?-1:1);
+    if(est){const diff=Math.round((P(day)-P(est))/864e5);msg=diff===0?' Ciclul a venit exact la data estimata.':` Ciclul a venit cu ${Math.abs(diff)} ${Math.abs(diff)===1?'zi':'zile'} ${diff<0?'mai devreme':'mai tarziu'} decat estimarea.`}
+  }
+  storeP(pl);
+  if(pl.length){$('last').value=pl[pl.length-1].d;const L2=recalcLen(pl);if(L2){$('len').value=L2;msg+=` Durata medie actualizata: ${L2} zile.`}estTouched=false;autoEst()}
+  try{localStorage.setItem('ritm-last',$('last').value);localStorage.setItem('ritm-len',$('len').value);localStorage.setItem('ritm-est',estTouched?$('est').value:'')}catch{}
+  calc();drawCycles();
+  $('savedMsg').textContent=ok?`Salvat pentru ${fmt(P(day))}.${msg}`:'Nu s-a putut salva in acest browser.';
+  drawLog();drawTrend();
+});
+$('dT').addEventListener('change',()=>touchedDT=true);
+
+// cycles
+function drawCycles(){
+  const pl=loadP();
+  $('cyb').innerHTML=pl.slice().reverse().map((p,i,a)=>{const prev=a[i+1];const diff=p.est?Math.round((P(p.d)-P(p.est))/864e5):null;const dur=prev?Math.round((P(p.d)-P(prev.d))/864e5):null;
+    return `<tr><td>${p.est?esc(fmt(P(p.est))):'-'}</td><td><b>${esc(fmt(P(p.d)))}</b></td><td>${diff==null?'-':diff===0?'la zi':(diff>0?'+':'−')+Math.abs(diff)+' zile'}</td><td>${dur?dur+' zile':'-'}</td></tr>`}).join('')||'<tr><td colspan="4" class="note">Cand bifezi „Da, a venit” si salvezi ziua, ciclul apare aici.</td></tr>';
+}
+// journal
+function drawLog(){
+  const l=load().slice().reverse();
+  $('logb').innerHTML=l.map(r=>`<tr><td>${esc(fmt(P(r.d)))}</td><td><span class="dot" style="background:${S[r.st]?.[1]}"></span>${esc(S[r.st]?.[0]||'')}</td><td>${esc(Q[r.prev]||'')}</td><td>${r.p==null?'-':esc(r.p)+'%'}</td><td>${esc(Q[r.rec]||'')}</td><td><b>${esc(Q[r.taken]||'')}</b></td><td>${esc(r.steps)}</td><td>${esc(r.water)} l</td><td><button type="button" data-del="${esc(r.d)}">Sterge</button></td></tr>`).join('')||'<tr><td colspan="9" class="note">Nimic salvat inca.</td></tr>';
+}
+let pendingDel=null;
+$('logb').addEventListener('click',e=>{
+  const d=e.target.dataset?.del;if(!d)return;
+  if(pendingDel!==d){pendingDel=d;e.target.textContent='Sigur?';return}
+  store(load().filter(r=>r.d!==d));pendingDel=null;drawLog();drawTrend();
+});
+$('copy').addEventListener('click',async()=>{
+  const h='Data\tCiclu\tNr scaune azi\tScaune azi\tCarne azi g\tScaun azi\tScaun ieri\tSenna aseara\tProb %\tRecomandat\tLuat\tPasi ieri\tPasi\tApa ieri l\tApa l\tFructe ieri\tFructe\tTemp ieri\tTemp\tSomn ieri\tSomn\tCiorba ieri\tCiorba azi\tChefir ieri\tChefir azi\tHemoroizi\tFisura\tBalonare\tCrampe';
+  const mtxt=m=>m?MT.filter(([k])=>m[k]).map(([k,t])=>t+' '+m[k]).join(', '):'';
+  const txt=[h,...load().map(r=>[r.d,r.per?'a venit':'',r.qT?r.qT.length:'',r.qT?r.qT.map(q=>S[q][0]).join(', '):'',mtxt(r.mT),SL[r.st],SL[r.sy],Q[r.prev],r.p??'',Q[r.rec],Q[r.taken],r.stepsY??'',r.steps,r.waterY??'',r.water,r.fibY??'',r.fib,r.tempY??'',r.temp,r.sleepY??'',r.sleep??'',r.soupY?'da':'',r.soupT?'da':'',r.kefY?'da':'',r.kefT?'da':'',r.hem?'da':'',r.fis?'da':'',r.bloat?'da':'',r.cramp?'da':''].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copiat'}catch{$('copy').textContent='Nu s-a putut copia'}
+  setTimeout(()=>$('copy').textContent='Copiaza ca tabel',1500);
+});
+addEventListener('claude:export',e=>e.detail.setRows('.log',load().map(r=>({Data:r.d,'Scaun azi':SL[r.st],'Senna aseara':Q[r.prev],'Probabilitate %':r.p??'',Recomandat:Q[r.rec],Luat:Q[r.taken],Pasi:r.steps,'Apa l':r.water}))));
+
+// trend
+let range=30;
+function demo(){
+  const out=[],t=today(),seq=['normal','normal','soft','firm','normal','normal','normal','normal','firm','normal','normal','normal','normal','normal','firm','firm','hard','none','hard','none','firm','normal','normal','soft','normal','normal','normal','normal','normal','normal'];
+  const tk=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,2,1,1,0,0,0,0,0,0,0],pp=[18,15,20,38,22,18,20,19,36,21,20,24,26,30,45,52,61,74,68,72,63,48,41,12,20,18,17,22,19,20];
+  for(let i=0;i<30;i++){const d=new Date(t);d.setDate(d.getDate()-29+i);out.push({d:iso(d),st:seq[i],taken:tk[i],p:pp[i],win:i>=15&&i<=22})}
+  return out;
+}
+function drawTrend(){
+  const real=load();const isDemo=!real.length;
+  $('demoNote').textContent=isDemo?'Date de exemplu. Graficele se umplu cu zilele tale dupa ce salvezi.':'';
+  document.querySelectorAll('[data-r]').forEach(b=>b.style.background=+b.dataset.r===range?'var(--soft)':'');
+  const all=isDemo?demo():real;
+  const end=today(),start=new Date(end);start.setDate(start.getDate()-range+1);
+  const days=[];for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1))days.push(iso(d));
+  const map=Object.fromEntries(all.map(r=>[r.d,r]));
+  const rows=days.map(d=>map[d]||null),have=rows.filter(Boolean);
+  const cons=have.filter(r=>r.st==='none'||r.st==='hard').length;
+  const tabs=have.reduce((t,r)=>t+(r.taken||0),0)/4;
+  const nights=have.filter(r=>r.taken>0).length;
+  const pre=have.filter(r=>r.win),preC=pre.filter(r=>r.st==='none'||r.st==='hard').length;
+  const post=have.filter(r=>!r.win),postC=post.filter(r=>r.st==='none'||r.st==='hard').length;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+  const avg=a=>a.length?(a.reduce((t,r)=>t+(r.taken||0),0)/a.length).toFixed(1).replace('.',','):'-';
+  $('stats').innerHTML=[
+    [pct(cons,have.length),'zile cu scaun tare sau absent'],
+    [pct(preC,pre.length)+' / '+pct(postC,post.length),'premenstrual / restul ciclului'],
+    [nights,'seri cu Sennalax'],
+    [avg(pre)+' / '+avg(post),'sferturi pe seara: premenstrual / restul'],
+    [tabs.toLocaleString('ro-RO'),`comprimate in total (${tabs*MG} mg)`]
+  ].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const css=getComputedStyle(document.documentElement),col=v=>css.getPropertyValue(v).trim();
+  const svg1=$('c1'),svg2=$('c2');
+  const W=Math.max(300,svg1.clientWidth||600),L=34,R=8,cw=(W-L-R)/days.length;
+  const x=i=>L+i*cw+cw/2;
+  const lbl=days.map((d,i)=>{const step=range<=14?2:range<=30?5:15;return i%step===0||i===days.length-1?`<text x="${x(i)}" y="__Y" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${P(d).getDate()}.${P(d).getMonth()+1}</text>`:''}).join('');
+  const band=(H,top)=>rows.map((r,i)=>r?.win?`<rect x="${L+i*cw}" y="${top}" width="${cw+.5}" height="${H}" fill="${col('--pl')}" opacity=".12"/>`:'').join('');
+  // chart 1
+  const H1=190,top=10,bot=150,yP=v=>bot-(v/100)*(bot-top);
+  const r1=Math.max(3,Math.min(8,cw/2.6));
+  let path='',g='';
+  rows.forEach((r,i)=>{if(r&&r.p!=null){path+=(path&&rows[i-1]?.p!=null?'L':'M')+x(i)+' '+yP(r.p)}});
+  const stY={none:22,hard:46,firm:70,normal:96,soft:120,loose:142};
+  rows.forEach((r,i)=>{if(r){g+=`<circle cx="${x(i)}" cy="${stY[r.st]}" r="${r1}" fill="${col(S[r.st][1].slice(4,-1))}"><title>${r.d}: ${S[r.st][0]}${r.qT?' ('+r.qT.length+' scaune)':''}</title></circle>`;if(r.qT&&r.qT.length>1&&cw>=12)g+=`<text x="${x(i)}" y="${stY[r.st]-r1-3}" font-size="10" text-anchor="middle" fill="currentColor">${r.qT.length}</text>`}});
+  svg1.setAttribute('viewBox',`0 0 ${W} ${H1}`);
+  const perL=rows.map((r,i)=>r?.per?`<line x1="${L+i*cw}" x2="${L+i*cw}" y1="${top}" y2="${bot}" stroke="${col('--hi')}" stroke-width="2" stroke-dasharray="4 3"/>`:'').join('');
+  svg1.innerHTML=`${band(bot-top,top)}${perL}${[0,50,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${yP(v)}" y2="${yP(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${yP(v)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">${v}%</text>`).join('')}<path d="${path}" fill="none" stroke="${col('--acc')}" stroke-width="2.5"/>${g}${lbl.replaceAll('__Y',H1-12)}`;
+  // chart 2
+  const H2=170,b2=132,yD=v=>b2-v*28;
+  const bw=Math.max(2,cw*.7);
+  svg2.setAttribute('viewBox',`0 0 ${W} ${H2}`);
+  svg2.innerHTML=`${band(b2-10,10)}${[0,1,2,3,4].map(v=>`<line x1="${L}" x2="${W-R}" y1="${yD(v)}" y2="${yD(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${yD(v)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">${v?v+'/4':'0'}</text>`).join('')}${rows.map((r,i)=>r&&r.taken?`<rect x="${x(i)-bw/2}" y="${yD(r.taken)}" width="${bw}" height="${r.taken*28}" rx="2" fill="${col('--pl')}"><title>${r.d}: ${Q[r.taken]} comprimat</title></rect>`:'').join('')}${lbl.replaceAll('__Y',H2-12)}`;
+}
+const ro=new ResizeObserver(()=>{if($('v-trend').classList.contains('on'))drawTrend()});ro.observe($('v-trend'));
+document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{range=+b.dataset.r;drawTrend()}));
+
+// views
+function show(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  if(v==='trend')drawTrend();if(v==='jurnal')drawLog();
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['azi','trend','jurnal'].includes(h))show(h)});
+
+// init
+let sl='',sn='';try{sl=localStorage.getItem('ritm-last')||'';sn=localStorage.getItem('ritm-len')||''}catch{}
+if(!$('day').value)$('day').value=iso(today());
+if(!$('last').value){if(sl)$('last').value=sl;else{const t=today();t.setDate(t.getDate()-22);$('last').value=iso(t)}}
+if(sn)$('len').value=sn;
+let se='';try{se=localStorage.getItem('ritm-est')||''}catch{}
+if(se&&se>$('last').value){$('est').value=se;estTouched=true}else autoEst();
+$('last').addEventListener('input',()=>{estTouched=false;autoEst()});
+$('len').addEventListener('input',()=>{estTouched=false;autoEst()});
+$('est').addEventListener('input',()=>{estTouched=true;try{localStorage.setItem('ritm-est',$('est').value)}catch{}});
+document.querySelectorAll('input[name=per]').forEach(e=>e.addEventListener('change',()=>{$('perMsg').textContent=rv('per')==='da'?'La salvare, aceasta zi devine prima zi a ciclului si estimarea urmatoare se recalculeaza.':''}));
+prefill();
+$('day').addEventListener('change',()=>{if(!estTouched)autoEst();prefill();calc();$('savedMsg').textContent=''});
+$('f').addEventListener('input',calc);
+$('f').addEventListener('submit',e=>e.preventDefault());
+calc();drawLog();drawCycles();
+const h0=location.hash.slice(1);if(['trend','jurnal'].includes(h0))show(h0);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
