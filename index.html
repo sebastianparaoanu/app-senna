@@ -43,7 +43,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outli
 .flags{background:var(--soft);border-radius:14px;padding:12px 14px}
 .seg{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:6px}
 #dP,#dT{--c:5}.per{--c:2}.qs{--c:5;margin-top:6px}.qs span{font-size:13px}
-.cnt{--c:5}.sday{background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0}.sh{font-weight:600;margin-bottom:6px}.ql{font-size:13px;opacity:.8;margin-top:8px}
+.cnt{--c:5}.kef{--c:3}.sday{background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0}.sh{font-weight:600;margin-bottom:6px}.ql{font-size:13px;opacity:.8;margin-top:8px}
 .seg label{margin:0}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.15;padding:4px;cursor:pointer}
@@ -119,8 +119,9 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outli
 <legend>Alimentatie</legend>
 <div class="row">
 <div><label class="chk"><input type="checkbox" id="soupY"> Ciorba ieri</label><label class="chk"><input type="checkbox" id="soupT"> Ciorba azi</label></div>
-<div><label class="chk"><input type="checkbox" id="kefY"> Chefir 500 ml ieri</label><label class="chk"><input type="checkbox" id="kefT"> Chefir 500 ml azi</label></div>
 </div>
+<div class="ql">Chefir ieri</div><div class="seg kef" id="kY"></div>
+<div class="ql">Chefir azi</div><div class="seg kef" id="kT"></div>
 </fieldset>
 
 <fieldset>
@@ -256,6 +257,8 @@ const meat=sf=>Object.fromEntries(MT.map(([k])=>[k,n('m'+sf+k)]));
 const DL=Q.map((t,i)=>[String(i),i===4?'1 cp':i?t:'0']);
 seg('dP','dp',DL,'0');
 seg('dT','dt',DL,'0');
+const KL=[['0','Nu'],['250','250 ml'],['500','500 ml']],kml=v=>v===true?500:+v||0;
+seg('kY','kefY',KL,'0');seg('kT','kefT',KL,'0');
 const rv=name=>document.querySelector(`input[name=${name}]:checked`)?.value;
 const setR=(name,v)=>{const e=$(`${name}-${v}`);if(e)e.checked=true};
 
@@ -304,11 +307,11 @@ function streakBefore(day){ // nights in a row with dose before 'day' (incl. las
 function prefill(){
   const day=$('day').value;
   const y=get(addD(day,-1));
-  if(y){stool.Y=fromRec(y.qT,y.st);drawStool('Y');MT.forEach(([k])=>$('mY'+k).value=y.mT?.[k]||0);$('mHint').textContent='(din jurnal)';setR('dp',String(y.taken));['steps','water','fib','temp','sleep'].forEach(k=>{if(y[k]!=null)$(k+'Y').value=y[k]});$('aHint').textContent='(din jurnal)';$('soupY').checked=!!y.soupT;$('kefY').checked=!!y.kefT;$('yHint').textContent='(din jurnal)';$('dHint').textContent='(din jurnal)'}
+  if(y){stool.Y=fromRec(y.qT,y.st);drawStool('Y');MT.forEach(([k])=>$('mY'+k).value=y.mT?.[k]||0);$('mHint').textContent='(din jurnal)';setR('dp',String(y.taken));['steps','water','fib','temp','sleep'].forEach(k=>{if(y[k]!=null)$(k+'Y').value=y[k]});$('aHint').textContent='(din jurnal)';$('soupY').checked=!!y.soupT;setR('kefY',String(kml(y.kefT)));$('yHint').textContent='(din jurnal)';$('dHint').textContent='(din jurnal)'}
   else{$('yHint').textContent='';$('dHint').textContent='';$('aHint').textContent='';$('mHint').textContent=''}
   const t=get(day);
   setR('per',t?.per?'da':'nu');
-  if(t){stool.T=fromRec(t.qT,t.st);drawStool('T');if(t.qY){stool.Y=t.qY.slice();drawStool('Y')}MT.forEach(([k])=>{$('mT'+k).value=t.mT?.[k]||0;if(t.mY)$('mY'+k).value=t.mY[k]||0});['steps','water','fib','temp','sleep'].forEach(k=>{if(t[k]!=null)$(k).value=t[k]});['stepsY','waterY','fibY','tempY','sleepY'].forEach(k=>{if(t[k]!=null)$(k).value=t[k]});['hem','fis','bloat','cramp','soupY','soupT','kefY','kefT'].forEach(k=>$(k).checked=!!t[k]);setR('dt',String(t.taken));touchedDT=true}
+  if(t){stool.T=fromRec(t.qT,t.st);drawStool('T');if(t.qY){stool.Y=t.qY.slice();drawStool('Y')}MT.forEach(([k])=>{$('mT'+k).value=t.mT?.[k]||0;if(t.mY)$('mY'+k).value=t.mY[k]||0});['steps','water','fib','temp','sleep'].forEach(k=>{if(t[k]!=null)$(k).value=t[k]});['stepsY','waterY','fibY','tempY','sleepY'].forEach(k=>{if(t[k]!=null)$(k).value=t[k]});['hem','fis','bloat','cramp','soupY','soupT'].forEach(k=>$(k).checked=!!t[k]);setR('kefY',String(kml(t.kefY)));setR('kefT',String(kml(t.kefT)));setR('dt',String(t.taken));touchedDT=true}
   else touchedDT=false;
 }
 
@@ -341,7 +344,7 @@ function calc(){
     const sl=n('sleep'+sf);add('Somn putin '+lab,k*(sl<6?0.3:sl<7?0.1:0));};
   life('',1,'azi');life('Y',0.5,'ieri');
   add('Ciorba azi',$('soupT').checked?-0.2:0);add('Ciorba ieri',$('soupY').checked?-0.1:0);
-  add('Chefir azi',$('kefT').checked?-0.3:0);add('Chefir ieri',$('kefY').checked?-0.15:0);
+  add('Chefir azi',-0.3*(+rv('kefT')||0)/500);add('Chefir ieri',-0.15*(+rv('kefY')||0)/500);
   add('Hemoroizi/fisura (amani scaunul de frica durerii)',($('hem').checked||$('fis').checked)?0.3:0);
   add('Balonare',$('bloat').checked?0.3:0);
   const z=-1.4+f.reduce((t,x)=>t+x.z,0);
@@ -382,7 +385,7 @@ function calc(){
 // save
 $('save').addEventListener('click',()=>{
   const day=$('day').value;if(!day)return;
-  const rec={d:day,st:summ(stool.T),sy:summ(stool.Y),qT:stool.T.slice(),qY:stool.Y.slice(),mT:meat('T'),mY:meat('Y'),prev:+rv('dp'),taken:+rv('dt'),rec:cur.rec,p:cur.p,steps:n('steps'),water:n('water'),fib:n('fib'),temp:n('temp'),sleep:n('sleep'),sleepY:n('sleepY'),stepsY:n('stepsY'),waterY:n('waterY'),fibY:n('fibY'),tempY:n('tempY'),hem:$('hem').checked,fis:$('fis').checked,bloat:$('bloat').checked,cramp:$('cramp').checked,soupY:$('soupY').checked,soupT:$('soupT').checked,kefY:$('kefY').checked,kefT:$('kefT').checked,per:rv('per')==='da',win:!!cyc(day)?.inWin};
+  const rec={d:day,st:summ(stool.T),sy:summ(stool.Y),qT:stool.T.slice(),qY:stool.Y.slice(),mT:meat('T'),mY:meat('Y'),prev:+rv('dp'),taken:+rv('dt'),rec:cur.rec,p:cur.p,steps:n('steps'),water:n('water'),fib:n('fib'),temp:n('temp'),sleep:n('sleep'),sleepY:n('sleepY'),stepsY:n('stepsY'),waterY:n('waterY'),fibY:n('fibY'),tempY:n('tempY'),hem:$('hem').checked,fis:$('fis').checked,bloat:$('bloat').checked,cramp:$('cramp').checked,soupY:$('soupY').checked,soupT:$('soupT').checked,kefY:+rv('kefY')||0,kefT:+rv('kefT')||0,per:rv('per')==='da',win:!!cyc(day)?.inWin};
   const l=load().filter(r=>r.d!==day);l.push(rec);
   const ok=store(l);
   // cycle bookkeeping
@@ -421,7 +424,7 @@ $('logb').addEventListener('click',e=>{
 $('copy').addEventListener('click',async()=>{
   const h='Data\tCiclu\tNr scaune azi\tScaune azi\tCarne azi g\tScaun azi\tScaun ieri\tSenna aseara\tProb %\tRecomandat\tLuat\tPasi ieri\tPasi\tApa ieri l\tApa l\tFructe ieri\tFructe\tTemp ieri\tTemp\tSomn ieri\tSomn\tCiorba ieri\tCiorba azi\tChefir ieri\tChefir azi\tHemoroizi\tFisura\tBalonare\tCrampe';
   const mtxt=m=>m?MT.filter(([k])=>m[k]).map(([k,t])=>t+' '+m[k]).join(', '):'';
-  const txt=[h,...load().map(r=>[r.d,r.per?'a venit':'',r.qT?r.qT.length:'',r.qT?r.qT.map(q=>S[q][0]).join(', '):'',mtxt(r.mT),SL[r.st],SL[r.sy],Q[r.prev],r.p??'',Q[r.rec],Q[r.taken],r.stepsY??'',r.steps,r.waterY??'',r.water,r.fibY??'',r.fib,r.tempY??'',r.temp,r.sleepY??'',r.sleep??'',r.soupY?'da':'',r.soupT?'da':'',r.kefY?'da':'',r.kefT?'da':'',r.hem?'da':'',r.fis?'da':'',r.bloat?'da':'',r.cramp?'da':''].join('\t'))].join('\n');
+  const txt=[h,...load().map(r=>[r.d,r.per?'a venit':'',r.qT?r.qT.length:'',r.qT?r.qT.map(q=>S[q][0]).join(', '):'',mtxt(r.mT),SL[r.st],SL[r.sy],Q[r.prev],r.p??'',Q[r.rec],Q[r.taken],r.stepsY??'',r.steps,r.waterY??'',r.water,r.fibY??'',r.fib,r.tempY??'',r.temp,r.sleepY??'',r.sleep??'',r.soupY?'da':'',r.soupT?'da':'',kml(r.kefY)?kml(r.kefY)+' ml':'',kml(r.kefT)?kml(r.kefT)+' ml':'',r.hem?'da':'',r.fis?'da':'',r.bloat?'da':'',r.cramp?'da':''].join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copiat'}catch{$('copy').textContent='Nu s-a putut copia'}
   setTimeout(()=>$('copy').textContent='Copiaza ca tabel',1500);
 });
