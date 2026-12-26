@@ -354,7 +354,6 @@ function calc(){
   if(prev>0&&(st==='normal'||st==='soft')&&base>prev){base=prev;why.push('Doza de aseara a mers: nu cresti.')}
   let rec=Math.max(prev-1,Math.min(prev+1,base));
   if(rec!==base)why.push('Doza se schimba cu cel mult un sfert fata de aseara.');
-  if(($('hem').checked||$('fis').checked)&&rec>2){rec=2;why.push('Cu hemoroizi sau fisura, plafon 2/4: diareea irita la fel de mult ca scaunul tare.')}
   if($('cramp').checked&&prev>0&&rec>=prev){rec=prev-1;why.push('Ai avut crampe: scazi un sfert.')}
   if(st==='soft'&&prev>0&&rec>=prev){rec=prev-1;why.push('Scaun putin moale azi: scazi un sfert.')}
   if(stool.T.includes('loose')){rec=0;why.push('Scaun moale azi: pauza.')}
