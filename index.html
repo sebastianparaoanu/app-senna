@@ -345,7 +345,6 @@ function calc(){
   life('',1,'azi');life('Y',0.5,'ieri');
   add('Ciorba azi',$('soupT').checked?-0.2:0);add('Ciorba ieri',$('soupY').checked?-0.1:0);
   add('Chefir azi',-0.3*(+rv('kefT')||0)/500);add('Chefir ieri',-0.15*(+rv('kefY')||0)/500);
-  add('Hemoroizi/fisura (amani scaunul de frica durerii)',($('hem').checked||$('fis').checked)?0.3:0);
   add('Balonare',$('bloat').checked?0.3:0);
   const z=-1.4+f.reduce((t,x)=>t+x.z,0);
   const p=Math.round(100/(1+Math.exp(-z)));
